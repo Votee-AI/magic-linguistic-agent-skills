@@ -1,0 +1,74 @@
+name: license-check
+
+# Runs the pip-licenses gate against requirements.txt to prevent any
+# GPL/AGPL/SSPL/BUSL/Commons-Clause/CC-BY-NC dependency from being merged
+# into a repo that ships under Apache-2.0.
+#
+# Refs: VOT-2104 (OSS-3b license audit), VOT-2098 (umbrella).
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+  schedule:
+    # Weekly drift check — catches license changes in transitive deps that
+    # weren't introduced by a PR (e.g. an upstream relicense)
+    - cron: '0 6 * * 1'  # Monday 06:00 UTC
+
+jobs:
+  license-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install pinned deps + pip-licenses
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pip-licenses
+
+      - name: Run license-compatibility gate
+        id: license_check
+        run: |
+          # Exit code 1 if any package matches the fail-on list
+          pip-licenses \
+            --format=markdown \
+            --with-urls \
+            --fail-on="GPL;AGPL;SSPL;BUSL;Commons Clause;CC-BY-NC" \
+            | tee license-table.md
+        # Don't continue-on-error: a license violation must block the merge
+
+      - name: Diff against committed THIRD_PARTY_LICENSES.md
+        if: github.event_name == 'pull_request'
+        run: |
+          # Surface any change in the license table so reviewers see deps
+          # added / removed / relicensed in this PR. Doesn't fail CI;
+          # the fail-on check above is the hard gate.
+          if [ -f THIRD_PARTY_LICENSES.md ]; then
+            # Extract just the per-package table (between "## Per-package list" and EOF)
+            awk '/## Per-package list/,EOF' THIRD_PARTY_LICENSES.md > committed-table.md
+            diff -u committed-table.md license-table.md \
+              | head -100 \
+              > license-diff.txt || true
+            if [ -s license-diff.txt ]; then
+              echo "::warning::Dependency licenses changed; verify THIRD_PARTY_LICENSES.md is up to date"
+              echo ""
+              cat license-diff.txt
+            fi
+          else
+            echo "::warning::THIRD_PARTY_LICENSES.md not present in tree — generate it via pip-licenses CLI"
+          fi
+
+      - name: Upload license table artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: license-table
+          path: license-table.md

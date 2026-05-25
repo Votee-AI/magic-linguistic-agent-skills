@@ -1,0 +1,8 @@
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+
+The content of sample.jsonl in this directory is dedicated to the public
+domain under CC0 1.0. Full text: https://creativecommons.org/publicdomain/zero/1.0/
+
+This applies ONLY to sample.jsonl. The surrounding repo code is Apache-2.0
+(see LICENSE at repo root) and bundled production data (if any) is licensed
+per-file (see LICENSE-DATA.md at repo root).

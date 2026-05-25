@@ -1,0 +1,39 @@
+# CODEOWNERS for magic-linguistic-agent-skills
+#
+# Routes review traffic off personal emails onto maintainer aliases.
+# Per-skill ownership where the SKILL.md author is known. Today, the
+# sole maintainer is @jhkchan3 (personal GitHub); future contributors
+# should be added here as they take ownership of specific surface areas.
+#
+# Syntax: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Catch-all
+*                                @jhkchan3
+
+# Orchestrator + shared utilities (heaviest review load)
+/skills/_linguistic_shared/      @jhkchan3
+/skills/linguistic-orchestrator/ @jhkchan3
+
+# Per-skill ownership (mirror — same maintainer today, will fan out)
+/skills/linguistic-scope/        @jhkchan3
+/skills/linguistic-scripts/      @jhkchan3
+/skills/linguistic-tokenize/     @jhkchan3
+/skills/linguistic-ethics/       @jhkchan3
+/skills/linguistic-corpus/       @jhkchan3
+/skills/linguistic-bitext/       @jhkchan3
+/skills/linguistic-transfer/     @jhkchan3
+/skills/linguistic-morph/        @jhkchan3
+/skills/linguistic-syntax/       @jhkchan3
+/skills/linguistic-annotate/     @jhkchan3
+/skills/linguistic-semantics/    @jhkchan3
+/skills/linguistic-discourse/    @jhkchan3
+/skills/linguistic-speech/       @jhkchan3
+/skills/linguistic-eval/         @jhkchan3
+/skills/linguistic-codeswitch/   @jhkchan3
+/skills/linguistic-historical/   @jhkchan3
+/skills/linguistic-lexicon/      @jhkchan3
+
+# CI / infra
+/.github/workflows/              @jhkchan3
+/pyproject.toml                  @jhkchan3
+/requirements.txt                @jhkchan3

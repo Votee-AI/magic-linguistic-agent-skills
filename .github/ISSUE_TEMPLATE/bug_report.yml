@@ -1,0 +1,99 @@
+name: Bug Report
+description: Report a bug in MAGIC Linguistic Agent Skills
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please fill out the sections below.
+
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      description: Which skill is affected?
+      options:
+        - linguistic-orchestrator
+        - linguistic-scope
+        - linguistic-scripts
+        - linguistic-tokenize
+        - linguistic-ethics
+        - linguistic-corpus
+        - linguistic-bitext
+        - linguistic-transfer
+        - linguistic-morph
+        - linguistic-syntax
+        - linguistic-annotate
+        - linguistic-semantics
+        - linguistic-discourse
+        - linguistic-speech
+        - linguistic-eval
+        - linguistic-codeswitch
+        - linguistic-historical
+        - linguistic-lexicon
+        - Other / Not sure
+    validations:
+      required: true
+
+  - type: dropdown
+    id: agent
+    attributes:
+      label: AI Tool
+      description: Which AI coding assistant are you using?
+      options:
+        - Claude Code
+        - Cursor
+        - Windsurf
+        - Gemini CLI
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: A clear description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: How can we reproduce the issue?
+      placeholder: |
+        1. Run `/linguistic lifecycle`
+        2. Select language X
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should have happened?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: What actually happened?
+    validations:
+      required: true
+
+  - type: input
+    id: python-version
+    attributes:
+      label: Python Version
+      placeholder: "3.10, 3.11, 3.12"
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      description: Any other context, logs, or screenshots.
