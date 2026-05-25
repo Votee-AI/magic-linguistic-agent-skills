@@ -1,0 +1,120 @@
+name: tests
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run test suite
+        run: pytest tests/ -v
+
+      - name: Validate scores schema
+        run: |
+          python -c "import json; json.load(open('tests/e2e/scores.json'))"
+
+      - name: Verify no outdated prefix references in source content
+        run: |
+          # Match the old `magic-linguistic-<suffix>` skill-name pattern in source
+          # content only. Excludes bytecode caches and the renamed-repo dir name itself.
+          MATCHES=$(grep -rln \
+            --include='*.md' --include='*.py' --include='*.yml' \
+            --include='*.yaml' --include='*.json' --include='*.txt' \
+            --exclude-dir='__pycache__' --exclude-dir='.git' \
+            -E 'magic-linguistic-(scope|scripts|tokenize|ethics|corpus|bitext|transfer|morph|syntax|annotate|semantics|discourse|speech|eval|orchestrator|codeswitch|historical|lexicon)' \
+            skills/ commands/ openspec/ tests/ README.md 2>/dev/null || true)
+          if [ -n "$MATCHES" ]; then
+            echo "ERROR: outdated 'magic-linguistic-<skill>' references found in source:"
+            echo "$MATCHES"
+            exit 1
+          fi
+          echo "OK: no outdated skill-name references."
+
+  lint:
+    # Static analysis (ruff + mypy) in WARNING MODE — never blocks merges.
+    # Single Python version: lint output is interpreter-version-independent.
+    # Promotion to error mode is deferred to a follow-up change.
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run ruff (strict mode)
+        id: ruff
+        run: |
+          set -o pipefail
+          ruff check --statistics skills/ tests/ 2>&1 | tee ruff-stats.txt
+          echo "ruff_exit=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Run mypy (strict mode)
+        run: mypy skills/ tests/ --ignore-missing-imports
+
+      - name: Compute total ruff warnings
+        id: count
+        run: |
+          # ruff --statistics emits lines like "  12  E501  line too long" — last line of each group is the per-rule count.
+          # Sum the leading numeric column from the per-rule lines.
+          TOTAL=$(awk '{n=$1+0; if (n>0) sum+=n} END {print sum+0}' ruff-stats.txt)
+          echo "total=$TOTAL" >> "$GITHUB_OUTPUT"
+          echo "Total ruff warnings: $TOTAL"
+
+      - name: Post PR comment when warnings exceed 100
+        if: github.event_name == 'pull_request' && steps.count.outputs.total > 100
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const stats = fs.readFileSync('ruff-stats.txt', 'utf8');
+            const total = ${{ steps.count.outputs.total }};
+            // Pull top-5 rule lines (numeric-leading)
+            const top5 = stats.split('\n')
+              .filter(l => /^\s*\d+\s+[A-Z]/.test(l))
+              .slice(0, 5)
+              .map(l => l.trim())
+              .join('\n');
+            const body = `### Lint warning flood: ${total} warnings (>100 threshold)\n\nTop-5 rule categories:\n\`\`\`\n${top5}\n\`\`\`\n\nThis is informational — lint runs in warning mode and does not block merge. Threshold is configurable in \`.github/workflows/tests.yml\`.`;
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body,
+            });
+
+      - name: Upload ruff statistics artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruff-stats
+          path: ruff-stats.txt

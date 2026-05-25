@@ -1,0 +1,47 @@
+# skill-creator workspace dirs (per-skill, per-iteration eval outputs)
+*-workspace/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Editor
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# OMC session/state (local; not shared across machines)
+.omc/sessions/
+.omc/state/
+
+# OMC planning + spec drafts (internal-only; never publish — contain
+# Linear ticket IDs, strategic-question notes, and other pre-launch material
+# that must not leak when the repo goes public.)
+.omc/plans/
+.omc/specs/
+.omc/project-memory.json
+
+# Workspace state files (per-project, not committed unless explicitly tracked)
+workspace_state.md
+logs/
+
+# Claude Code local user settings + plugin caches (machine-specific)
+.claude/
+
+# Stale broken git dirs from prior init attempts
+.git.broken-*
+
+# Internal planning (not for OSS)
+.omc/
+openspec/

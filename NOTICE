@@ -1,0 +1,29 @@
+magic-linguistic-agent-skills
+Copyright 2026 Votee AI
+
+This product includes software developed by Votee AI
+(https://github.com/Votee-AI/magic-linguistic-agent-skills).
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+================================================================================
+Third-party attributions
+================================================================================
+
+Python dependency licenses are catalogued in THIRD_PARTY_LICENSES.md
+(added via VOT-2104 — see PR #2 on the linguistic-skills repo).
+
+Bundled data file attributions:
+- skills/_linguistic_shared/data/iso_639_3_snapshot.tsv
+  Source: SIL International ISO 639-3 code tables
+  License: SIL Language Technology Terms of Use (permissive with attribution)
+  See: skills/_linguistic_shared/data/ATTRIBUTION.md (added via VOT-2102 PR #1)
+
+- skills/linguistic-lexicon/samples/sample.jsonl
+  Hand-authored synthetic Cantonese MWEs for tutorials + tests.
+  License: CC0 1.0 Universal — see skills/linguistic-lexicon/samples/sample.LICENSE
+  (added via VOT-2107 PR #4)
+
+The code-vs-data licensing boundary, including the bring-your-own-data pattern
+for production lexicons (e.g. words.hk CC-BY-NC content), is documented in
+LICENSE-DATA.md (added via VOT-2107 PR #4).
