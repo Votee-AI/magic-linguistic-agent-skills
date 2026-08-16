@@ -55,7 +55,7 @@ jobs:
           output-file: sbom.cdx.json
 
       - name: Attest build provenance for SBOM
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: sbom.cdx.json
 
